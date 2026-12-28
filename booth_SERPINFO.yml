@@ -1,0 +1,272 @@
+# BOOTH（booth.pm / *.booth.pm）向け uBlacklist SERPINFO
+# 非公式の自作定義。形式は https://ublacklist.github.io/docs/serpinfo
+#
+# この SERPINFO でのブロックの仕組み
+# - 一覧ページの商品カード1枚が「結果」1件になる。
+# - 商品ページでは関連商品欄（#js-item-related-items）のカードと
+#   関連ショップ欄（#js-item-related-shops）のショップカードも結果になる。
+#   トップページのおすすめ商品（#js-recommend-items）、
+#   おすすめショップ（#js-recommended-shop-items）、
+#   フォローしているショップの新着も同じ扱いで、
+#   フォロー新着のカードだけボタンが一切付かない。
+# - カードのブロックボタンは url プロパティで指定した商品URLを対象にする。
+#   ショップカードではショップURLが対象になる。
+# - 関連商品カードにはショップリンク側にもう1件の結果が入れ子で付くため、
+#   ショップ名の右側にショップ用ブロックボタンが出る。
+#   そのURLはショップトップなので、ダイアログの初期値は
+#   *://<shop>.booth.pm/* になり、既存のショップドメインルールでも
+#   カード全体が隠れる（extraSelector による）。
+# - カードのショップは shop プロパティ（ショップのサブドメイン）として
+#   取り出すので、次のような式のルールも書ける。
+#     shop = "example-shop"
+#   これでそのショップの商品をすべて隠せる。一覧カードでは
+#   data-product-brand 属性からサブドメインを取り、
+#   関連欄のカードには data-product-* 属性が無いため、
+#   ショップリンクの href から regexSubstitute で取り出す。
+# - 商品カードには itemId プロパティもあるので、商品単位のルールは
+#   次のように書ける。
+#     itemId = "1234567"
+#   ダイアログの初期提案は常にホスト単位のパターンで
+#   （関連商品では *://booth.pm/*）、SERPINFO 側で商品単位の
+#   初期値を指定できない。そのため関連欄とおすすめ欄の商品カードでは
+#   サムネイル側のボタンを隠し、ブロックはショップ名横ボタンか
+#   ルールで行う。一覧カードでも商品リンクは booth.pm/ja/items/<id>
+#   形式で初期値がサイト全体になるため、カード自体のボタンは隠し、
+#   サムネイル右上にショップトップを対象とするボタンを付ける。
+#   ショップカードのボタンは表示したままにする。
+name: BOOTH
+version: 1.6.1
+description: BOOTH の一覧ページ（booth.pm の検索・カテゴリと *.booth.pm のショップページ）、商品ページの関連商品・関連ショップ欄、トップページのおすすめ商品・おすすめショップ・フォローしているショップの新着欄、topics / events ページに対応する uBlacklist SERPINFO。関連欄・おすすめ欄・topics / events の商品カードではショップ名の右側にショップ用ブロックボタンを付ける。
+license: MIT-0
+lastModified: 2026-12-28T17:58:43Z
+
+pages:
+  # topics / events ページの定義を先に置く。カードは検索ページと
+  # 同じ li[data-product-id] の一覧カードだが、こちらでは
+  # サムネイル側のボタンを隠してショップ名横ボタンを付ける。
+  # uBlacklist はページ定義を順に処理し、処理済みの root 要素を
+  # 飛ばすので、この定義が下の一般定義（Items）より先に
+  # カードを担当する。
+  - name: Topics and events
+    matches:
+      - https://booth.pm/topics/*
+      - https://booth.pm/ja/events/*
+    results:
+      - name: Topics/events item card
+        # 構造は2026-12-28に topics と events の実ページHTMLで確認した。
+        # data-product-id / data-product-brand を持つ li.item-card.l-card で、
+        # 一覧カードと同じ。サムネイル側のボタンは隠す
+        # （Related item card の項を参照）。
+        root: li[data-product-id]
+        url: ':is(.item-card__title-anchor--multiline, a[href*="/items/"])'
+        props:
+          title: ':is(.item-card__title-anchor--multiline, .item-card__title a)'
+          shop: [attribute, data-product-brand]
+          shopName: .item-card__shop-name
+          itemId: [attribute, data-product-id]
+          $category: [const, "web"]
+        button: [icon, {style: "display: none;"}]
+      - name: Topics/events item shop link
+        # 入れ子のショップリンク結果。関連商品カードと同じ小さい
+        # ショップ名横ボタン。ショップリンクは div.flex の行を包み、
+        # その中に .item-card__shop-name がある（両ページで確認済み）。
+        root: 'li[data-product-id] a.item-card__shop-name-anchor'
+        url: [property, href]
+        props:
+          title: [property, textContent]
+          shop: [regexSubstitute, '^https://([^.]+)\.booth\.pm/.*$', '\1', [property, href]]
+          shopName: [property, textContent]
+          $category: [const, "web"]
+        button: [icon, {style: "top: 50%; right: -7px; transform: translateY(-50%) scale(0.67);"}, 'div.flex']
+        extraSelector: 'li[data-product-id]:has(&)'
+    commonProps:
+      $site: booth
+  - name: Items
+    matches:
+      # BOOTH 本体。トップ、/ja/search/<query>、/ja/browse/<category>、
+      # 商品ページなど。
+      - https://booth.pm/*
+      # ショップサブドメイン。ショップトップと商品一覧ページ（商品ページも含む）。
+      - https://*.booth.pm/*
+    excludeMatches:
+      # アカウントとほしいものリストの領域は検索結果の一覧ではない。
+      - https://accounts.booth.pm/*
+      # topics / events は専用のページ定義で処理する。ここでも処理すると
+      # サムネイル用ショップボタンがあちらにも付いてしまうため除く。
+      - https://booth.pm/topics/*
+      - https://booth.pm/ja/events/*
+    results:
+      - name: Item card
+        # 一覧ページの商品カード1枚。確認済みの構造（README を参照）では、
+        # 一覧カードは data-product-id を持つ li 要素である
+        # （BoothPM-SDK は booth.pm で ".l-cards-5cols li[data-product-id]" を使う。
+        # コンテナの class はレイアウトで変わるため、ここでは使わない）。
+        root: li[data-product-id]
+        # 商品リンク。タイトルのリンクを優先する。カード内の商品ページへの
+        # リンク（サムネイルのリンクなど）でも同じである。
+        # URLの取り出しではセレクタで指定した要素の href が得られる。
+        url: ':is(.item-card__title-anchor--multiline, a[href*="/items/"])'
+        props:
+          title: ':is(.item-card__title-anchor--multiline, .item-card__title a)'
+          # ショップのサブドメイン（"brand"）。example-shop.booth.pm なら
+          # "example-shop"。
+          shop: [attribute, data-product-brand]
+          shopName: .item-card__shop-name
+          itemId: [attribute, data-product-id]
+          $category: [const, "web"]
+        # カード自体のボタンは隠す。BetterBooth がない場合、一覧カードの
+        # 商品リンクは booth.pm/ja/items/<id> 形式で、ボタンの初期値が
+        # サイト全体（*://booth.pm/*）になってしまうためである。
+        # 代わりに下のサムネイル用ショップボタンを付ける。
+        # 結果自体の判定は残るので、itemId や商品URLのパターンでも隠れる。
+        button: [icon, {style: "display: none;"}]
+      - name: Item thumbnail shop link
+        # 一覧カードのサムネイル要素。構造は2026-12-29に検索・browseページの
+        # 実HTMLで確認した（カード60件すべてに1つずつある）。
+        # ボタンはサムネイル右上に付くが、対象はショップトップなので
+        # 初期値はショップドメイン（*://<ショップ>.booth.pm/*）になる。
+        # upward 2 はサムネイルから2つ上（li カード）へ戻る指定である。
+        root: 'li[data-product-id] .item-card__thumbnail'
+        url: [attribute, href, [selector, 'a.item-card__shop-name-anchor', [upward, 2]]]
+        props:
+          title: [property, textContent, [selector, ':is(.item-card__title-anchor--multiline, .item-card__title a)', [upward, 2]]]
+          shop: [regexSubstitute, '^https://([^.]+)\.booth\.pm/.*$', '\1', [attribute, href, [selector, 'a.item-card__shop-name-anchor', [upward, 2]]]]
+          shopName: [property, textContent, [selector, '.item-card__shop-name', [upward, 2]]]
+          $category: [const, "web"]
+        button: [icon]
+        # ショップをブロックしたらカード全体を隠す。
+        extraSelector: 'li[data-product-id]:has(&)'
+      - name: Related item card
+        # 商品ページの関連商品欄の商品カード1枚
+        # （「この作品に興味がある人の間で、こんな作品が注目を集めています！」など）。
+        # 構造は2026-12-28に商品ページの実HTMLで確認した。
+        # カードは div.item-card-wrapper で、data-product-id も
+        # data-product-brand も無い（没になった v1.1.0 の root
+        # "[data-product-id]" が当たらなかったのはこのため）。
+        # 未確認の場所で使われている .item-card-wrapper に当てないよう、
+        # #js-item-related-items の範囲に絞っている。
+        root: '#js-item-related-items .item-card-wrapper'
+        # カード内で最初に現れる商品ページへのリンク（サムネイルのリンク。
+        # 下のタイトルのリンクも同じ href）。カテゴリとタグのリンク
+        # （/ja/browse/... と /ja/items?tags...）には "/items/" が含まれない。
+        url: 'a[href*="/items/"]'
+        props:
+          title: 'a[href*="/items/"] span.break-all'
+          # brand 属性が無いため、ショップリンク（https://<shop>.booth.pm/）から
+          # ショップのサブドメインを取り出す。
+          shop: [regexSubstitute, '^https://([^.]+)\.booth\.pm/.*$', '\1', [attribute, href, 'a[href$=".booth.pm/"]']]
+          shopName: 'a[href$=".booth.pm/"]'
+          itemId: [regexSubstitute, '/items/(\d+)', '\1', [attribute, href, 'a[href*="/items/"]']]
+          $category: [const, "web"]
+        # 関連商品カードにはサムネイル側のボタンを付けない。
+        # ダイアログの初期値が *://booth.pm/*（サイト全体）になって危なく、
+        # 商品単位のパターンを初期値に指定することもできないためである。
+        # SERPINFO に「ボタンなし」の指定は無く、button を省略すると
+        # デフォルトのアイコンが入るので、アイコンを入れたうえで隠している。
+        # 結果自体の判定は行われるため、既存のルール（itemId、shop、
+        # パターン）ではカードが隠れる。
+        button: [icon, {style: "display: none;"}]
+      - name: Related shop link
+        # 関連商品カード内のショップリンクへの入れ子結果で、
+        # ショップ名の右側にショップ用ブロックボタンを付ける。
+        # カード要素自体への2つ目の定義は動かない
+        # （uBlacklist が処理済みの root 要素を飛ばすため）ので、
+        # ここではショップリンクを root にする。
+        # アイコンボタンはショップリンク内側のブロック行（div.flex）に
+        # 追加される。リンク自体に追加すると動かない。リンクは
+        # インライン要素でブロック行を包む形のため、ボタンの絶対配置の
+        # 基準がリンクの開始位置、つまりカードの左端に潰れてしまう
+        # （v1.3.0 で実機確認）。ボタンのクリックではリンク遷移が抑止される。
+        # 見た目について。標準のアイコンは40pxの当たり判定の中に24pxで、
+        # 12pxのショップ名テキストに対して大きく、下の価格と「いいね」の
+        # 欄に重なった（v1.3.1、実機）。ボタン全体を0.67倍にすると
+        # アイコンは約16px、当たり判定は約27pxになり、ショップ名の行の
+        # 上下中央に揃う。right: -7px は縮小分を補って、アイコンを
+        # カードの右端に揃えるための指定である。
+        root: '#js-item-related-items .item-card-wrapper a[href$=".booth.pm/"]'
+        url: [property, href]
+        props:
+          title: [property, textContent]
+          shop: [regexSubstitute, '^https://([^.]+)\.booth\.pm/.*$', '\1', [property, href]]
+          shopName: [property, textContent]
+          $category: [const, "web"]
+        button: [icon, {style: "top: 50%; right: -7px; transform: translateY(-50%) scale(0.67);"}, 'div.flex']
+        # この入れ子結果と一緒にカード全体を隠す。ショップをブロックした
+        # ときや既存の *://<shop>.booth.pm/* ルールがあるときに、
+        # ショップリンクだけでなく関連商品カード自体が消えるようにするためである。
+        extraSelector: '.item-card-wrapper:has(&)'
+      - name: Related shop card
+        # 商品ページの関連ショップ欄のショップカード1枚
+        # （「このショップをフォローしている人の間で、こんなショップが
+        # フォローされています！」）。構造は2026-12-28に同じ商品ページの
+        # 実HTMLで確認した。div.shop-card で、.shop-card__shop-name の
+        # リンクが https://<shop>.booth.pm/ を指す。
+        root: '#js-item-related-shops .shop-card'
+        url: '.shop-card__shop-name a'
+        props:
+          title: '.shop-card__shop-name a'
+          shop: [regexSubstitute, '^https://([^.]+)\.booth\.pm/.*$', '\1', [attribute, href, '.shop-card__shop-name a']]
+          shopName: '.shop-card__shop-name a'
+          $category: [const, "web"]
+      - name: Recommended item card
+        # トップページの「あなたにおすすめの商品」欄の商品カード1枚。
+        # 構造は2026-12-28にトップページの実HTMLで確認した。
+        # 関連商品欄と同じ div.item-card-wrapper のカードで、
+        # #js-recommend-items の範囲に絞っている。
+        # サムネイル側のボタンは関連商品カードと同じ理由で隠す
+        # （ダイアログの初期値が *://booth.pm/* になるため）。
+        root: '#js-recommend-items .item-card-wrapper'
+        url: 'a[href*="/items/"]'
+        props:
+          title: 'a[href*="/items/"] span.break-all'
+          shop: [regexSubstitute, '^https://([^.]+)\.booth\.pm/.*$', '\1', [attribute, href, 'a[href$=".booth.pm/"]']]
+          shopName: 'a[href$=".booth.pm/"]'
+          itemId: [regexSubstitute, '/items/(\d+)', '\1', [attribute, href, 'a[href*="/items/"]']]
+          $category: [const, "web"]
+        button: [icon, {style: "display: none;"}]
+      - name: Recommended item shop link
+        # おすすめ商品カードへの入れ子ショップリンク結果。
+        # 関連商品カードと同じ小さいショップ名横ボタン。
+        root: '#js-recommend-items .item-card-wrapper a[href$=".booth.pm/"]'
+        url: [property, href]
+        props:
+          title: [property, textContent]
+          shop: [regexSubstitute, '^https://([^.]+)\.booth\.pm/.*$', '\1', [property, href]]
+          shopName: [property, textContent]
+          $category: [const, "web"]
+        button: [icon, {style: "top: 50%; right: -7px; transform: translateY(-50%) scale(0.67);"}, 'div.flex']
+        extraSelector: '.item-card-wrapper:has(&)'
+      - name: Recommended shop card
+        # トップページの「あなたにおすすめのショップ」欄のショップカード1枚。
+        # 構造は2026-12-28にトップページの実HTMLで確認した。
+        # 関連ショップ欄と同じ div.shop-card で、
+        # #js-recommended-shop-items の範囲に絞っている。
+        root: '#js-recommended-shop-items .shop-card'
+        url: '.shop-card__shop-name a'
+        props:
+          title: '.shop-card__shop-name a'
+          shop: [regexSubstitute, '^https://([^.]+)\.booth\.pm/.*$', '\1', [attribute, href, '.shop-card__shop-name a']]
+          shopName: '.shop-card__shop-name a'
+          $category: [const, "web"]
+      - name: Followed shop new item card
+        # トップページの「フォローしているショップの新着」欄の商品カード1枚。
+        # 構造は2026-12-28にトップページの実HTMLで確認した。
+        # 同じ div.item-card-wrapper のカードだが、セクションに id が無いため、
+        # 欄内にある accounts の dashboard リンクで特定している
+        # （おすすめ欄と関連欄にはこのリンクが無い）。
+        # ここではボタンを一切付けない（サムネイル側のボタンを隠し、
+        # 入れ子のショップリンク結果も定義しない）ので、フォロー中の
+        # ショップを誤ってブロックすることがない。結果自体の判定は
+        # 行われるため、商品単位のルール（itemId の式、商品URLのパターン）では
+        # 個別のカードが隠れる。
+        root: '.market_section:has(a[href="https://accounts.booth.pm/dashboard"]) .item-card-wrapper'
+        url: 'a[href*="/items/"]'
+        props:
+          title: 'a[href*="/items/"] span.break-all'
+          shop: [regexSubstitute, '^https://([^.]+)\.booth\.pm/.*$', '\1', [attribute, href, 'a[href$=".booth.pm/"]']]
+          shopName: 'a[href$=".booth.pm/"]'
+          itemId: [regexSubstitute, '/items/(\d+)', '\1', [attribute, href, 'a[href*="/items/"]']]
+          $category: [const, "web"]
+        button: [icon, {style: "display: none;"}]
+    commonProps:
+      $site: booth

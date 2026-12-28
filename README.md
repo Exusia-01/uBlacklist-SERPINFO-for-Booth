@@ -16,7 +16,7 @@ Booth.pmやpixivの公式とは一切関係ない非公式のものだよ。
 ## 手動追加  
 uBlackListの設定画面を開いて「その他の検索エンジン」の項目を開き「追加」ボタンを押し下記URLを入力。
 ```
-https://example.com/
+https://github.com/Exusia-01/uBlacklist-SERPINFO-for-Booth/raw/refs/heads/main/booth_SERPINFO.yml
 ```
 SERPINFO Docs： https://ublacklist.github.io/ja/docs/serpinfo
 

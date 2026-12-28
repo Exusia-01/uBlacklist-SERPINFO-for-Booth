@@ -35,7 +35,8 @@
 #   サムネイル右上にショップトップを対象とするボタンを付ける。
 #   ショップカードのボタンは表示したままにする。
 name: BOOTH
-version: 1.6.1
+version: 1.6.2
+homepage: https://github.com/Exusia-01/uBlacklist-SERPINFO-for-Booth
 description: BOOTH の一覧ページ（booth.pm の検索・カテゴリと *.booth.pm のショップページ）、商品ページの関連商品・関連ショップ欄、トップページのおすすめ商品・おすすめショップ・フォローしているショップの新着欄、topics / events ページに対応する uBlacklist SERPINFO。関連欄・おすすめ欄・topics / events の商品カードではショップ名の右側にショップ用ブロックボタンを付ける。
 license: MIT-0
 lastModified: 2026-12-28T17:58:43Z

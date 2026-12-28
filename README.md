@@ -11,7 +11,7 @@ Booth.pmやpixivの公式とは一切関係ない非公式のものだよ。
   
 ## 使い方  
 ブラウザ拡張機能[uBlackList](https://github.com/iorate/ublacklist/)を導入する。  
-[hogehoge](https://ublacklist.github.io/serpinfo/subscribe?url=<url-encoded-url>)←このリンクを押して購読  
+[( ˘ω˘ )](https://ublacklist.github.io/serpinfo/subscribe?url=https%3A%2F%2Fraw.githubusercontent.com%2FExusia-01%2FuBlacklist-SERPINFO-for-Booth%2Fmain%2Fbooth_SERPINFO.yml)←このリンクを押して購読  
 
 ## 手動追加  
 uBlackListの設定画面を開いて「その他の検索エンジン」の項目を開き「追加」ボタンを押し下記URLを入力。
@@ -35,6 +35,6 @@ SERPINFO Docs： https://ublacklist.github.io/ja/docs/serpinfo
 - 「フォローしているショップの新着」は誤操作防止でブロックボタンを非表示にしてある。ブロック処理の介入はされているので、フォローしてるショップだけど特定商品のブロックはやってるよってケースでも問題なく使えるよ。
 
 ----
-# License  
+# [License](https://github.com/Exusia-01/uBlacklist-SERPINFO-for-Booth/blob/main/LICENSE.txt)  
 MIT No Attribution License (MIT-0)  
 https://opensource.org/license/mit-0

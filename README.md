@@ -1,2 +1,39 @@
-# uBlacklist-SERPINFO-for-Booth
-Booth.pmでuBlacklistが機能するようにするためのSERPINFO。
+# uBlacklist-SERPINFO-for-Booth  
+Booth.pmでuBlacklistが機能するようにするためのSERPINFO。  
+ほぼ自分用なので無保証、サポートなしだよ。  
+Booth.pmやpixivの公式とは一切関係ない非公式のものだよ。  
+
+----
+## AI使用の範囲とか  
+コーディングにはMuseを使用。  
+動作チェック等に関しては人間の手で確認。  
+  
+  
+## 使い方  
+ブラウザ拡張機能[uBlackList](https://github.com/iorate/ublacklist/)を導入する。  
+[hogehoge](https://ublacklist.github.io/serpinfo/subscribe?url=<url-encoded-url>)←このリンクを押して購読  
+
+## 手動追加  
+uBlackListの設定画面を開いて「その他の検索エンジン」の項目を開き「追加」ボタンを押し下記URLを入力。
+```
+https://example.com/
+```
+SERPINFO Docs： https://ublacklist.github.io/ja/docs/serpinfo
+
+----
+# 雑記  
+## ブロックリスト追加とか
+ショップ単位ブロックなら `` *://<ショップドメイン>.booth.pm/* `` をブロックリストに追加すればそこが出してる商品もまとめて消える。  
+特定の商品を個別にブロックするなら `` *://*.booth.pm/*/items/<商品ID> `` とすれば個別ブロック可能。  
+
+## BetterBoothとの比較    
+あっちじゃカバーしきれてない各種おすすめ欄とかトピックページとか注目のリンク以下の奴とかにも対応してる。  
+あとブロックリストのリポジトリ立ててやれば共有ブロックリストが作れる。
+
+## 仕様
+- 「フォローしているショップの新着」は誤操作防止でブロックボタンを非表示にしてある。ブロック処理の介入はされているので、フォローしてるショップだけど特定商品のブロックはやってるよってケースでも問題なく使えるよ。
+
+----
+# License  
+MIT No Attribution License (MIT-0)  
+https://opensource.org/license/mit-0

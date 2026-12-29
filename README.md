@@ -10,14 +10,23 @@ Booth.pmやpixivの公式とは一切関係ない非公式のものだよ。
   
   
 ## 使い方  
-ブラウザ拡張機能[uBlackList](https://github.com/iorate/ublacklist/)を導入する。  
-[( ˘ω˘ )](https://ublacklist.github.io/serpinfo/subscribe?url=https%3A%2F%2Fraw.githubusercontent.com%2FExusia-01%2FuBlacklist-SERPINFO-for-Booth%2Fmain%2Fbooth_SERPINFO.yml)←このリンクを押して購読  
+- 1: ブラウザ拡張機能[uBlackList](https://github.com/iorate/ublacklist/)を導入する。  
 
-## 手動追加  
-uBlackListの設定画面を開いて「その他の検索エンジン」の項目を開き「追加」ボタンを押し下記URLを入力。
+- 2: 下記どちらかの手順で導入。  
+  - 2-a: **購読リンクから追加**  
+[( ˘ω˘ )](https://ublacklist.github.io/serpinfo/subscribe?url=https%3A%2F%2Fraw.githubusercontent.com%2FExusia-01%2FuBlacklist-SERPINFO-for-Booth%2Fmain%2Fbooth_SERPINFO.yml)←このリンクを押して購読
+
+  - 2-b: **手動追加**  
+uBlackListの設定画面を開いて「その他の検索エンジン」の項目を開き「追加」ボタンを押し下記URLを入力。  
 ```
 https://github.com/Exusia-01/uBlacklist-SERPINFO-for-Booth/raw/refs/heads/main/booth_SERPINFO.yml
 ```
+  
+SERPINFO設定を同期機能で初めて他の所からリポジトリ設定引っ張ってきた場合「その他の検索エンジン」内で「アクセス許可を更新する」を押しておくこと。  
+何か動いてないってときはアクセス許可が与えられてるか確認を忘れずに。
+
+----
+
 SERPINFO Docs： https://ublacklist.github.io/ja/docs/serpinfo
 
 ----
@@ -25,13 +34,13 @@ SERPINFO Docs： https://ublacklist.github.io/ja/docs/serpinfo
 ## ブロックリスト追加とか
 ショップ単位ブロックなら `` *://<ショップドメイン>.booth.pm/* `` をブロックリストに追加すればそこが出してる商品もまとめて消える。  
 特定の商品を個別にブロックするなら `` *://*.booth.pm/*/items/<商品ID> `` とすれば個別ブロック可能。  
-**uBlacklistの設定で「サイト全体をブロックするルールを追加する」の設定をOFFにしてないとブロックボタン押した時``*://*.booth.pm/*``が指定された状態のブロックルール追加になっちゃって全部消し飛ぶので気をつけてね。**
+**uBlacklistの設定で「サイト全体をブロックするルールを追加する」の設定をOFFにしてないとブロックボタン押した時``*://*.booth.pm/*``が指定された状態のブロックルール追加が出るんで、そのまま追加すると全部消し飛ぶので気をつけてね。**
 
 ## BetterBoothとの比較    
 あっちじゃカバーしきれてない各種おすすめ欄とかトピックページとか注目のリンク以下の奴とかにも対応してる。  
 あとブロックリストのリポジトリ立ててやれば共有ブロックリストが作れる。
 
-## 仕様
+## 仕様とか
 - 「フォローしているショップの新着」は誤操作防止でブロックボタンを非表示にしてある。ブロック処理の介入はされているので、フォローしてるショップだけど特定商品のブロックはやってるよってケースでも問題なく使えるよ。
 
 ----

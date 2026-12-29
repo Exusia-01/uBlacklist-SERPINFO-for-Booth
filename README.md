@@ -22,7 +22,7 @@ uBlackListの設定画面を開いて「その他の検索エンジン」の項�
 https://github.com/Exusia-01/uBlacklist-SERPINFO-for-Booth/raw/refs/heads/main/booth_SERPINFO.yml
 ```
   
-SERPINFO設定を同期機能で初めて他の所からリポジトリ設定引っ張ってきた場合「その他の検索エンジン」内で「アクセス許可を更新する」を押しておくこと。  
+SERPINFO設定を同期機能で別ブラウザから設定引っ張ってきた場合「その他の検索エンジン」内で「アクセス許可を更新する」を押しておくこと。  
 何か動いてないってときはアクセス許可が与えられてるか確認を忘れずに。
 
 ----

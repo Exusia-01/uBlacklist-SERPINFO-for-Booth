@@ -1,7 +1,7 @@
 # uBlacklist-SERPINFO-for-Booth  
-Booth.pmでuBlacklistが機能するようにするためのSERPINFO。  
+https://booth.pm/ja でuBlacklistが機能するようにするためのSERPINFO。  
 ほぼ自分用なので無保証、サポートなしだよ。  
-Booth.pmやpixivの公式とは一切関係ない非公式のものだよ。  
+Boothやpixivの公式とは一切関係ない非公式のものだよ。  
 
 ----
 ## AI使用の範囲とか  
